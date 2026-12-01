@@ -462,6 +462,33 @@ class TestLayer(object):
         assert graph.nodes[-1].inputs[1].values == x1
         assert graph.nodes[-1].outputs == outputs
 
+    @pytest.mark.parametrize(
+        "value, expected",
+        [
+            (
+                [np.float32(1.5), np.float32(2.5)],
+                np.array([1.5, 2.5], dtype=np.float32),
+            ),
+            (np.float32(1.5), np.array(1.5, dtype=np.float32)),
+            ((1, np.float16(2.5)), np.array([1, 2.5], dtype=np.float32)),
+            ((np.int32(1), 2), np.array([1, 2], dtype=np.int64)),
+            ([1.5, 2.5], np.array([1.5, 2.5], dtype=np.float32)),
+            (1.5, np.array(1.5, dtype=np.float32)),
+        ],
+    )
+    def test_layer_numeric_constants(self, value, expected):
+        graph = Graph()
+
+        graph.layer(
+            op="Fake",
+            inputs=[value],
+            outputs=["output"],
+        )
+
+        constant = graph.nodes[-1].inputs[0]
+        assert constant.values.dtype == expected.dtype
+        np.testing.assert_array_equal(constant.values, expected)
+
 
 class TestFunctionCall(object):
     def make_graph_and_func(self):

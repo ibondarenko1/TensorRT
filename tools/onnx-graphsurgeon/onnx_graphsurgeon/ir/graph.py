@@ -1449,14 +1449,17 @@ class Graph(object):
                     or isinstance(elem, tuple)
                     or isinstance(elem, numbers.Number)
                 ):
-                    if isinstance(elem, list) or isinstance(elem, tuple):
-                        dtype = (
-                            np.float32
-                            if any([isinstance(x, float) for x in elem])
-                            else np.int64
+                    numeric_values = (
+                        elem if isinstance(elem, (list, tuple)) else [elem]
+                    )
+                    dtype = (
+                        np.float32
+                        if any(
+                            isinstance(x, (float, np.floating))
+                            for x in numeric_values
                         )
-                    else:
-                        dtype = np.float32 if isinstance(elem, float) else np.int64
+                        else np.int64
+                    )
                     arr = np.array(elem, dtype=dtype)
                     name = self._generate_name(
                         "onnx_graphsurgeon_lst_constant", existing_names
