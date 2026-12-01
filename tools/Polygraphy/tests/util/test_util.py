@@ -94,6 +94,12 @@ def test_is_valid_shape_override(case):
     )
 
 
+@pytest.mark.parametrize("dim", [np.int8(2), np.int32(2), np.int64(2), np.uint64(2)])
+def test_numpy_integer_shape_dimensions_are_static(dim):
+    assert not util_internal.is_dimension_dynamic(dim)
+    assert not util.is_shape_dynamic((dim, 3))
+
+
 def arange(shape):
     return np.arange(util.volume(shape)).reshape(shape)
 

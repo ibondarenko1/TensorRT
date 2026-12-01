@@ -50,6 +50,13 @@ def meta(dtype):
 
 
 class TestDataLoader:
+    def test_numpy_integer_shape_dimensions_are_static(self):
+        shape = tuple(np.array([2, 3], dtype=np.int64))
+        metadata = TensorMetadata().add(
+            "X", dtype=np.float32, shape=shape
+        )
+        assert DataLoader(input_metadata=metadata)[0]["X"].shape == (2, 3)
+
     @pytest.mark.parametrize("dtype", [np.int32, bool, np.float32, np.int64])
     def test_default_ranges(self, dtype):
         data_loader = DataLoader(input_metadata=meta(dtype))

@@ -21,6 +21,7 @@ import functools
 import glob
 import inspect
 import math
+import numbers
 import os
 import sys
 import tempfile
@@ -771,8 +772,7 @@ def check_called_by(expected_caller_name):
 
 
 def is_dimension_dynamic(dim):
-    is_dim_str = not isinstance(dim, int)
-    return dim is None or is_dim_str or dim < 0
+    return dim is None or not isinstance(dim, numbers.Integral) or dim < 0
 
 
 def num_dynamic_dimensions(shape):

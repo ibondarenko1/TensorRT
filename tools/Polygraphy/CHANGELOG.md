@@ -3,6 +3,12 @@
 Dates are in YYYY-MM-DD format.
 
 
+## Unreleased
+### Fixed
+- Fixed `DataLoader` treating NumPy integer dimensions in fixed `TensorMetadata` shapes as dynamic
+  and replacing them with default dimensions.
+
+
 ## v0.53.9 (2026-11-16)
 ### Fixed
 - Fixed `inspect sparsity` and the `surgeon` subtools that check 2:4 sparsity misreading BF16
