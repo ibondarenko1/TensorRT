@@ -1042,7 +1042,9 @@ def topk():
 
     def numpy_impl(obj, k, axis):
         # NumPy doesn't have a Top K implementation
-        indices = np.argsort(-obj, axis=axis, kind="stable")
+        # Complementing integers reverses their order without overflowing at dtype limits.
+        sort_key = np.bitwise_not(obj) if obj.dtype.kind in "biu" else -obj
+        indices = np.argsort(sort_key, axis=axis, kind="stable")
         axis_len = indices.shape[axis]
         indices = np.take(indices, np.arange(0, builtins.min(k, axis_len)), axis=axis)
         return np.take_along_axis(obj, indices, axis=axis), indices

@@ -3,6 +3,11 @@
 Dates are in YYYY-MM-DD format.
 
 
+## vNext
+### Fixed
+- Fixed NumPy top-k ordering for integer and boolean arrays at dtype limits. Unsigned scores no longer wrap during sorting.
+
+
 ## v0.53.9 (2026-11-16)
 ### Fixed
 - Fixed `inspect sparsity` and the `surgeon` subtools that check 2:4 sparsity misreading BF16

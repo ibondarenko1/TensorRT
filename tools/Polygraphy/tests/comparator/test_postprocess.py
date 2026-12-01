@@ -30,6 +30,23 @@ def test_is_base_postprocess_func():
     assert isinstance(TopKPostprocessFunc(k=3), BasePostprocessFunc)
 
 
+@pytest.mark.parametrize("dtype", [np.uint8, np.int8, np.uint64, np.int64])
+def test_numpy_top_k_integer_limits(dtype):
+    limits = np.iinfo(dtype)
+    scores = np.array([[limits.min, limits.max], [limits.max, limits.max]], dtype=dtype)
+    values, indices = util.array.topk(scores, 2, axis=0)
+    np.testing.assert_array_equal(indices, [[1, 0], [0, 1]])
+    np.testing.assert_array_equal(
+        values, [[limits.max, limits.max], [limits.min, limits.max]]
+    )
+
+
+def test_numpy_top_k_bool():
+    values, indices = util.array.topk(np.array([False, True, True]), 2, axis=0)
+    np.testing.assert_array_equal(indices, [1, 2])
+    np.testing.assert_array_equal(values, [True, True])
+
+
 @pytest.mark.parametrize("array_type", [np.array, build_torch])
 class TestTopK:
     def test_basic(self, array_type):
