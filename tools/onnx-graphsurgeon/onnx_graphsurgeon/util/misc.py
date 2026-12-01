@@ -55,6 +55,10 @@ def default_value(value, default):
     return value if value is not None else default
 
 
+def function_id(domain, name, overload):
+    return (domain, name, overload) if overload else (domain, name)
+
+
 def combine_dicts(dict0, dict1):
     """
     Combine two dictionaries. Values in the second will overwrite values in the first.

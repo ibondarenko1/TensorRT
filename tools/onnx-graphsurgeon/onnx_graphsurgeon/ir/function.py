@@ -53,6 +53,7 @@ class Function(Graph):
         functions: "Sequence[Function]" = None,
         attrs: dict = None,
         ir_version: int = None,
+        overload: str = None,
     ):
         """
         Args:
@@ -70,8 +71,10 @@ class Function(Graph):
                 When a Function is instantiated into a Node, providing attributes to that Node will override the Function's
                 default attribute values. A default value of `None` means that the instantiated Node must provide the value
                 of that attribute (in other words, it is a required attribute).
+            overload (str): The overload identifier of this function.
         """
         self.domain = misc.default_value(domain, Function.DEFAULT_DOMAIN)
+        self.overload = overload or None
         self.attrs = misc.default_value(attrs, dict())
 
         super().__init__(
@@ -95,7 +98,7 @@ class Function(Graph):
         """
         Returns a tuple which uniquely identifies this function.
         """
-        return (self.domain, self.name)
+        return misc.function_id(self.domain, self.name, self.overload)
 
     def cleanup(
         self,
@@ -198,6 +201,7 @@ class Function(Graph):
             ]
 
         attrs = kwargs.get("attrs", None)
+        kwargs.setdefault("overload", self.overload)
         if attrs is not None:
             for attr_name, default_val in self.attrs.items():
                 if default_val is None and attr_name not in attrs:
@@ -267,6 +271,7 @@ class Function(Graph):
             functions=self.functions,
             attrs=new_attrs,
             ir_version=self.ir_version,
+            overload=self.overload,
         )
 
     def __eq__(self, other: "Function"):

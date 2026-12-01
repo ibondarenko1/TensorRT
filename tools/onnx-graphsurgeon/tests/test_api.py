@@ -24,6 +24,51 @@ import tempfile
 import onnx
 
 
+def test_local_function_overloads_survive_copy_and_sort():
+    helper = onnx.helper
+    domain = "example.local"
+    opset = helper.make_opsetid("", 18)
+    functions = []
+    calls = []
+    outputs = []
+    for tag, op in (("positive", "Identity"), ("negative", "Neg")):
+        functions.append(
+            helper.make_function(
+                domain,
+                "Unary",
+                ["x"],
+                ["y"],
+                [helper.make_node(op, ["x"], ["y"])],
+                [opset],
+                overload=tag,
+            )
+        )
+        calls.append(
+            helper.make_node("Unary", ["x"], [tag], domain=domain, overload=tag)
+        )
+        outputs.append(helper.make_tensor_value_info(tag, onnx.TensorProto.FLOAT, [1]))
+    graph = helper.make_graph(
+        calls,
+        "test",
+        [helper.make_tensor_value_info("x", onnx.TensorProto.FLOAT, [1])],
+        outputs,
+    )
+    model = helper.make_model(
+        graph,
+        opset_imports=[opset, helper.make_opsetid(domain, 1)],
+        functions=functions,
+        ir_version=10,
+    )
+    onnx.checker.check_model(model)
+    result = gs.export_onnx(gs.import_onnx(model).copy().toposort())
+    onnx.checker.check_model(result)
+    assert [node.overload for node in result.graph.node] == ["positive", "negative"]
+    assert {func.overload: func.node[0].op_type for func in result.functions} == {
+        "positive": "Identity",
+        "negative": "Neg",
+    }
+
+
 class TestApi(object):
     def setup_method(self):
         self.imported_graph = import_onnx(identity_model().load())

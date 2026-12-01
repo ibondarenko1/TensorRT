@@ -48,6 +48,7 @@ class Node(object):
         inputs: List["Tensor"] = None,
         outputs: List["Tensor"] = None,
         domain: str = None,
+        overload: str = None,
     ):
         """
         A node represents an operation in a graph, and consumes zero or more Tensors, and produces zero or more Tensors.
@@ -60,6 +61,7 @@ class Node(object):
             inputs (List[Tensor]): A list of zero or more input Tensors.
             outputs (List[Tensor]): A list of zero or more output Tensors.
             domain (str): The domain of this node,
+            overload (str): The overload identifier of this node's operator.
         """
         self.op = op
         self.name = misc.default_value(name, "")
@@ -71,6 +73,7 @@ class Node(object):
             self, field_name="inputs", initial=misc.default_value(outputs, [])
         )
         self.domain = domain
+        self.overload = overload or None
 
     def i(self, tensor_idx=0, producer_idx=0):
         """
@@ -181,6 +184,7 @@ class Node(object):
             inputs=inputs,
             outputs=outputs,
             domain=self.domain,
+            overload=self.overload,
         )
 
     def __str__(self):
@@ -224,4 +228,11 @@ class Node(object):
             [out == other_out for out, other_out in zip(self.outputs, other.outputs)]
         )
         domain_match = self.domain == other.domain
-        return attrs_match and inputs_match and outputs_match and domain_match
+        overload_match = self.overload == other.overload
+        return (
+            attrs_match
+            and inputs_match
+            and outputs_match
+            and domain_match
+            and overload_match
+        )

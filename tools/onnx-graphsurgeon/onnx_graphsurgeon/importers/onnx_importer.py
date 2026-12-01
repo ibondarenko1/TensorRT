@@ -377,6 +377,7 @@ class OnnxImporter(BaseImporter):
             inputs=retrieve_node_inputs(),
             outputs=retrieve_node_outputs(),
             domain=onnx_node.domain if onnx_node.HasField("domain") else None,
+            overload=onnx_node.overload if onnx_node.HasField("overload") else None,
         )
 
     @staticmethod
@@ -428,6 +429,9 @@ class OnnxImporter(BaseImporter):
             opset=opset,
             import_domains=import_domains,
             attrs=attributes,
+            overload=(
+                onnx_function.overload if onnx_function.HasField("overload") else None
+            ),
         )
 
     @staticmethod

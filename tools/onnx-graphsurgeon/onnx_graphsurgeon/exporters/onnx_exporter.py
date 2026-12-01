@@ -274,6 +274,7 @@ class OnnxExporter(BaseExporter):
             outputs=[t.name for t in node.outputs],
             name=node.name,
             domain=node.domain,
+            overload=node.overload,
         )
         onnx_node.attribute.extend(OnnxExporter.export_attributes(node.attrs))
         return onnx_node
@@ -328,6 +329,7 @@ class OnnxExporter(BaseExporter):
             attributes=attributes,
             attribute_protos=attribute_protos,
             doc_string=func.doc_string,
+            overload=func.overload,
         )
 
     @staticmethod

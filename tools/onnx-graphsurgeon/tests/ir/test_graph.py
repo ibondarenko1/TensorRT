@@ -828,6 +828,17 @@ class TestToposort(object):
         graph.toposort()
         assert graph.functions == [func1, func2, func3, func4]
 
+    def test_order_same_name_overloaded_dependency(self):
+        caller = self.make_single_node_function("Unary", ["Unary"])
+        caller.overload = "outer"
+        caller.nodes[0].overload = "inner"
+        callee = self.make_single_node_function("Unary", [])
+        callee.overload = "inner"
+
+        graph = Graph(functions=[caller, callee])
+        graph.toposort(mode="functions")
+        assert [func.overload for func in graph.functions] == ["inner", "outer"]
+
     def test_function_circular_dep_simple(self):
         func = self.make_single_node_function("func", ["func"])
         graph = Graph(functions=[func])
