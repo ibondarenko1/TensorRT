@@ -14,7 +14,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 #
-import copy
 import functools
 import math
 from collections import OrderedDict
@@ -973,18 +972,24 @@ class SimpleCompareFunc(BaseCompareFunc):
                 absdiff = util.array.where(cond, 0, absdiff)
 
         # Add a small epsilon (2e-16) to zero values in the array to prevent NaN in relative error.
-        out1_with_eps = copy.copy(comp_util.cast_up(out1))
+        out1_with_eps = comp_util.cast_up(out1)
 
         if util.array.dtype(out1_with_eps).is_floating:
-            if util.array.any(out1_with_eps == 0):
+            zero_mask = out1_with_eps == 0
+            if util.array.any(zero_mask):
                 G_LOGGER.warning(
                     f"{runner1_name:35} | Output: {out1_name}: Some values are 0. "
                     f"Will add a small epsilon quantity to these when computing relative difference. "
                     f"Note that this may cause some relative differences to be extremely high. ",
                     mode=LogMode.ONCE,
                 )
-            EPSILON = 2.220446049250313e-16
-            out1_with_eps[out1_with_eps == 0] += EPSILON
+                EPSILON = 2.220446049250313e-16
+                # A shallow copy of a torch tensor still shares the runner's storage.
+                if util.array.is_torch(out1_with_eps):
+                    out1_with_eps = out1_with_eps.clone()
+                else:
+                    out1_with_eps = np.copy(out1_with_eps)
+                out1_with_eps[zero_mask] = EPSILON
 
         # TODO: Only evaluate this if actually needed like we do for quantile_*.
         reldiff = util.array.divide(absdiff, util.array.abs(out1_with_eps))

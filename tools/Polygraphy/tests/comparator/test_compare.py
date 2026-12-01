@@ -39,6 +39,18 @@ build_torch = lambda a, **kwargs: util.array.to_torch(np.array(a, **kwargs))
 
 @pytest.mark.parametrize("array_type", [np.array, build_torch], ids=["numpy", "torch"])
 class TestSimpleCompareFunc:
+
+    @pytest.mark.parametrize("dtype", [np.float32, np.float64])
+    def test_comparison_preserves_reference_zeros(self, array_type, dtype):
+        values = [0.0, 1.0]
+        candidate = IterationResult({"out": array_type(values, dtype=dtype)})
+        reference = IterationResult({"out": array_type(values, dtype=dtype)})
+        compare = SimpleCompareFunc(atol=0, rtol=0)
+
+        assert compare(candidate, reference)["out"]
+        assert compare(candidate, reference)["out"]
+        np.testing.assert_array_equal(util.array.to_numpy(reference["out"]), values)
+
     @pytest.mark.parametrize(
         "values0, values1, dtype, expected_max_absdiff, expected_max_reldiff",
         [

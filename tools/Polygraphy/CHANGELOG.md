@@ -3,6 +3,11 @@
 Dates are in YYYY-MM-DD format.
 
 
+## vNext
+### Fixed
+- Preserve zero values in PyTorch reference outputs when computing relative error during comparisons.
+
+
 ## v0.53.9 (2026-11-16)
 ### Fixed
 - Fixed `inspect sparsity` and the `surgeon` subtools that check 2:4 sparsity misreading BF16
