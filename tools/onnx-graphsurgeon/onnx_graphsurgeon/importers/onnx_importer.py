@@ -70,9 +70,16 @@ def get_onnx_tensor_shape(
     ):
         shape = onnx_tensor.dims
     else:
-        if onnx_tensor.type.tensor_type.HasField("shape"):
+        shape_proto = None
+        if onnx_tensor.type.HasField("tensor_type"):
+            if onnx_tensor.type.tensor_type.HasField("shape"):
+                shape_proto = onnx_tensor.type.tensor_type.shape
+        elif onnx_tensor.type.HasField("sparse_tensor_type"):
+            if onnx_tensor.type.sparse_tensor_type.HasField("shape"):
+                shape_proto = onnx_tensor.type.sparse_tensor_type.shape
+        if shape_proto is not None:
             shape = []
-            for dim in onnx_tensor.type.tensor_type.shape.dim:
+            for dim in shape_proto.dim:
                 if dim.HasField("dim_param"):
                     shape.append(dim.dim_param)
                 elif dim.HasField("dim_value"):

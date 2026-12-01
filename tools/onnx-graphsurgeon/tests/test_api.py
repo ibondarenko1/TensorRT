@@ -46,3 +46,36 @@ class TestApi(object):
 
         exported_model = gs.export_onnx(graph)
         assert exported_model.doc_string == "model doc string"
+
+
+def test_value_info_round_trip_after_copy():
+    for sparse in (False, True):
+        make_value_info = (
+            onnx.helper.make_sparse_tensor_value_info
+            if sparse
+            else onnx.helper.make_tensor_value_info
+        )
+        value_type = "sparse_tensor_type" if sparse else "tensor_type"
+        graph_input = make_value_info("x", onnx.TensorProto.FLOAT, [2, 2])
+        graph_output = make_value_info("x", onnx.TensorProto.FLOAT, [2, 2])
+        model = onnx.helper.make_model(
+            onnx.helper.make_graph(
+                [],
+                "value_info_copy",
+                [graph_input],
+                [graph_output],
+            ),
+            opset_imports=[onnx.helper.make_opsetid("", 18)],
+            ir_version=10,
+        )
+        onnx.checker.check_model(model, full_check=True)
+
+        graph = gs.import_onnx(model)
+        exported = gs.export_onnx(graph.copy())
+
+        onnx.checker.check_model(exported, full_check=True)
+        for value_info in (exported.graph.input[0], exported.graph.output[0]):
+            assert value_info.type.HasField(value_type)
+            assert [
+                dim.dim_value for dim in getattr(value_info.type, value_type).shape.dim
+            ] == [2, 2]
